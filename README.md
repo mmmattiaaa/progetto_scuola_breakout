@@ -68,11 +68,11 @@ Le principali fasi di realizzazione comprendono:
 - [ ] Disegno della pallina e della tavoletta.
 - [ ] Movimento della pallina.
 - [ ] Controllo della tavoletta tramite mouse e tastiera.
-- [ ] Gestione delle collisioni.
+- [ ] Gestione degli urti tra pallina, pareti, tavoletta e mattoncini.
 - [ ] Creazione e distruzione dei mattoncini.
-- [ ] Implementazione dei bonus e dei malus.
+- [ ] Inserimento dei bonus e dei malus.
 - [ ] Gestione della vittoria e della sconfitta.
-- [ ] Test e miglioramenti finali.
+- [ ] Prova del gioco e correzione degli ultimi errori.
 
 ## **OBIETTIVO DIDATTICO**
 
