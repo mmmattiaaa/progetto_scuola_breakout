@@ -20,8 +20,8 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\..\immediate2d (1).h">
-      <Filter>File di origine</Filter>
+    <ClInclude Include="..\..\..\immediate2d.h">
+      <Filter>File di intestazione</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

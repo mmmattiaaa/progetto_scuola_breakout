@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Breakout_progetto/Breakout_progetto.vcxproj" />
+  <Project Path="Breakout_progetto/Breakout_progetto.vcxproj" Id="29cb0df6-7dad-47a7-8aa2-19338b2fa368" />
 </Solution>
