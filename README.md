@@ -64,8 +64,8 @@ Il videogioco viene realizzato gradualmente, aggiungendo nuove funzionalità e c
 
 Le principali fasi di realizzazione comprendono:
 
-- [ ] Creazione della finestra di gioco.
-- [ ] Disegno della pallina e della tavoletta.
+- [X] Creazione della finestra di gioco.
+- [X] Disegno della pallina e della tavoletta.
 - [ ] Movimento della pallina.
 - [ ] Controllo della tavoletta tramite mouse e tastiera.
 - [ ] Gestione degli urti tra pallina, pareti, tavoletta e mattoncini.
