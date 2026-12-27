@@ -66,7 +66,7 @@ Le principali fasi di realizzazione comprendono:
 
 - [X] Creazione della finestra di gioco.
 - [X] Disegno della scritta, pallina e della tavoletta.
-- [ ] Movimento della pallina.
+- [X] Movimento della pallina.
 - [ ] Controllo della tavoletta tramite mouse e tastiera.
 - [ ] Gestione degli urti tra pallina, pareti, tavoletta e mattoncini.
 - [ ] Creazione e distruzione dei mattoncini.
