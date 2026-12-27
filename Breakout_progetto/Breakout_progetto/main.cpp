@@ -1,9 +1,7 @@
-
 #define IMM2D_WIDTH 1200
 #define IMM2D_HEIGHT 800
 #define IMM2D_SCALE 1
 #define IMM2D_WINDOW_TITLE "BREAKOUT"
-
 #define IMM2D_IMPLEMENTATION
 #include "immediate2d.h"
 
@@ -28,7 +26,7 @@ void run()
     // LIMITI CAMPO
     int limiteSinistro = 40;
     int limiteDestro = 1160;
-    int limiteAlto = 125;
+    int limiteAlto = 145;
     int limiteBasso = 760;
 
     // BUFFER
@@ -74,9 +72,9 @@ void run()
 
         // TITOLO
         DrawString(
-            600, 5,
+            600, 0,
             "BREAKOUT",
-            "Arial", 48,
+            "Impact", 45,
             LightBlue, true
         );
 
@@ -84,19 +82,19 @@ void run()
         DrawString(
             600, 80,
             "DISTRUGGI TUTTI I MATTONCINI!",
-            "Arial", 20,
+            "Consolas", 20,
             White, true
         );
 
         // CAMPO DI GIOCO
         DrawRectangle(
-            40, 125,
-            1120, 635,
+            40, 145,
+            1120, 615,
             Transparent,
             DarkGray
         );
 
-        // PALLINA
+        // DISEGNO PALLINA
         DrawCircle(
             pallaX,
             pallaY,
@@ -104,7 +102,7 @@ void run()
             White
         );
 
-        // TAVOLETTA
+        // DISEGNO TAVOLETTA
         DrawRectangle(
             tavolettaX,
             tavolettaY,
