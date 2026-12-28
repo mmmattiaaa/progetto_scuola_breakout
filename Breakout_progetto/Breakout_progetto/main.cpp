@@ -1,5 +1,6 @@
-#define IMM2D_WIDTH 1200
-#define IMM2D_HEIGHT 800
+
+#define IMM2D_WIDTH 1100
+#define IMM2D_HEIGHT 850
 #define IMM2D_SCALE 1
 #define IMM2D_WINDOW_TITLE "BREAKOUT"
 #define IMM2D_IMPLEMENTATION
@@ -8,26 +9,33 @@
 void run()
 {
     // DATI PALLINA
-    int pallaX = 600;
-    int pallaY = 430;
-    int raggioPalla = 12;
+    int pallaX = 550;
+    int pallaY = 480;
+    int raggioPalla = 14;
 
     // VELOCITA' PALLINA
-    int velocitaX = 5;
-    int velocitaY = -4;
+    int velocitaX = 3;
+    int velocitaY = -2;
 
     // DATI TAVOLETTA
-    int larghezzaTavoletta = 180;
-    int altezzaTavoletta = 22;
+    int larghezzaTavoletta = 140;
+    int altezzaTavoletta = 24;
 
-    int tavolettaX = 510;
-    int tavolettaY = 710;
+    int tavolettaX = 455;
+    int tavolettaY = 790;
+
+    // TRASCINAMENTO TAVOLETTA
+    int trascinamentoTavoletta = 0;
+    int distanzaMouseTavoletta = 0;
+
+    // VELOCITA' TAVOLETTA
+    int velocitaTavoletta = 5;
 
     // LIMITI CAMPO
-    int limiteSinistro = 40;
-    int limiteDestro = 1160;
-    int limiteAlto = 145;
-    int limiteBasso = 760;
+    int limiteSinistro = 225;
+    int limiteDestro = 875;
+    int limiteAlto = 150;
+    int limiteBasso = 825;
 
     // BUFFER
     UseDoubleBuffering(true);
@@ -35,6 +43,63 @@ void run()
     // CICLO DEL GIOCO
     while (true)
     {
+        // POSIZIONE MOUSE
+        int posizioneMouseX = MouseX();
+        int posizioneMouseY = MouseY();
+
+        // CLICK SULLA TAVOLETTA
+        if (LeftMousePressed() && trascinamentoTavoletta == 0)
+        {
+            if (posizioneMouseX >= tavolettaX &&
+                posizioneMouseX <= tavolettaX + larghezzaTavoletta &&
+                posizioneMouseY >= tavolettaY &&
+                posizioneMouseY <= tavolettaY + altezzaTavoletta)
+            {
+                trascinamentoTavoletta = 1;
+                distanzaMouseTavoletta = posizioneMouseX - tavolettaX;
+            }
+        }
+
+        // MOVIMENTO CON IL MOUSE
+        if (LeftMousePressed() && trascinamentoTavoletta == 1)
+        {
+            if (posizioneMouseX != -1)
+            {
+                tavolettaX = posizioneMouseX - distanzaMouseTavoletta;
+            }
+        }
+
+        // RILASCIO MOUSE
+        if (LeftMousePressed() == false)
+        {
+            trascinamentoTavoletta = 0;
+        }
+
+        // MOVIMENTO CON LE FRECCE
+        if (trascinamentoTavoletta == 0)
+        {
+            if (GetAsyncKeyState(VK_LEFT) & 0x8000)
+            {
+                tavolettaX = tavolettaX - velocitaTavoletta;
+            }
+
+            if (GetAsyncKeyState(VK_RIGHT) & 0x8000)
+            {
+                tavolettaX = tavolettaX + velocitaTavoletta;
+            }
+        }
+
+        // LIMITI TAVOLETTA
+        if (tavolettaX < limiteSinistro)
+        {
+            tavolettaX = limiteSinistro;
+        }
+
+        if (tavolettaX > limiteDestro - larghezzaTavoletta)
+        {
+            tavolettaX = limiteDestro - larghezzaTavoletta;
+        }
+
         // MOVIMENTO PALLINA
         pallaX = pallaX + velocitaX;
         pallaY = pallaY + velocitaY;
@@ -72,24 +137,24 @@ void run()
 
         // TITOLO
         DrawString(
-            600, 0,
+            550, 5,
             "BREAKOUT",
-            "Impact", 45,
+            "Impact", 50,
             LightBlue, true
         );
 
         // SOTTOTITOLO
         DrawString(
-            600, 80,
+            550, 95,
             "DISTRUGGI TUTTI I MATTONCINI!",
-            "Consolas", 20,
+            "Consolas", 21,
             White, true
         );
 
         // CAMPO DI GIOCO
         DrawRectangle(
-            40, 145,
-            1120, 615,
+            225, 150,
+            650, 675,
             Transparent,
             DarkGray
         );
@@ -116,6 +181,6 @@ void run()
         Present();
 
         // ATTESA
-        Wait(12);
+        Wait(8);
     }
 }
