@@ -1,4 +1,3 @@
-
 #define IMM2D_WIDTH 1100
 #define IMM2D_HEIGHT 850
 #define IMM2D_SCALE 1
@@ -14,8 +13,8 @@ void run()
     int raggioPalla = 14;
 
     // VELOCITA' PALLINA
-    int velocitaX = 3;
-    int velocitaY = -2;
+    int velocitaX = 6;
+    int velocitaY = -5;
 
     // DATI TAVOLETTA
     int larghezzaTavoletta = 140;
@@ -103,6 +102,47 @@ void run()
         // MOVIMENTO PALLINA
         pallaX = pallaX + velocitaX;
         pallaY = pallaY + velocitaY;
+
+        // COLLISIONE PALLINA E TAVOLETTA
+        if (velocitaY > 0 &&
+            pallaY + raggioPalla >= tavolettaY &&
+            pallaY <= tavolettaY &&
+            pallaX + raggioPalla >= tavolettaX &&
+            pallaX - raggioPalla <= tavolettaX + larghezzaTavoletta)
+        {
+            pallaY = tavolettaY - raggioPalla;
+
+            // CENTRO DELLA TAVOLETTA
+            int centroTavoletta = tavolettaX + larghezzaTavoletta / 2;
+            int distanzaDalCentro = pallaX - centroTavoletta;
+
+            // DIREZIONE DELLA PALLINA
+            if (distanzaDalCentro < -60)
+            {
+                velocitaX = -6;
+            }
+            else if (distanzaDalCentro < -20)
+            {
+                velocitaX = -3;
+            }
+            else if (distanzaDalCentro <= 20)
+            {
+                velocitaX = 0;
+            }
+            else if (distanzaDalCentro <= 60)
+            {
+                velocitaX = 3;
+            }
+            else
+            {
+                velocitaX = 6;
+            }
+
+            // LA PALLINA TORNA IN ALTO
+            velocitaY = -velocitaY;
+        }
+        
+
 
         // RIMBALZO SINISTRA
         if (pallaX <= limiteSinistro + raggioPalla)
