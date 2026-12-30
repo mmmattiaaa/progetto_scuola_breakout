@@ -20,6 +20,9 @@ void run()
     int raggioPalla = 10;
     int pallinaInGioco = 0;
 
+    // VITE
+    int vite = 3;
+
     // VELOCITA' PALLINA
     int velocitaX = 5;
     int velocitaY = -5;
@@ -87,7 +90,7 @@ void run()
         }
 
         // PARTENZA PALLINA
-        if (tasto == ' ' && pallinaInGioco == 0)
+        if (tasto == ' ' && pallinaInGioco == 0 && vite > 0)
         {
             pallinaInGioco = 1;
         }
@@ -334,20 +337,24 @@ void run()
             velocitaY = -velocitaY;
         }
 
-        // RITORNO SULLA TAVOLETTA
+        // PERDITA VITA
         if (pallinaInGioco == 1 && pallaY >= limiteBasso - raggioPalla)
         {
             pallinaInGioco = 0;
+            vite = vite - 1;
 
             velocitaX = 5;
             velocitaY = -5;
 
-            // TORNA ALLA LARGHEZZA NORMALE
             int centroTavoletta = tavolettaX + larghezzaTavoletta / 2;
+
             larghezzaTavoletta = 140;
             tavolettaX = centroTavoletta - larghezzaTavoletta / 2;
 
             bonusAttivo = 0;
+
+            pallaX = tavolettaX + larghezzaTavoletta / 2;
+            pallaY = tavolettaY - raggioPalla;
         }
 
         // PULIZIA SCHERMO
@@ -369,12 +376,38 @@ void run()
             White, true
         );
 
+        // VITE
+        if (vite == 3)
+        {
+            DrawString(970, 45, "VITE: 3", "Consolas", 24, Red, true);
+        }
+        else if (vite == 2)
+        {
+            DrawString(970, 45, "VITE: 2", "Consolas", 24, Red, true);
+        }
+        else if (vite == 1)
+        {
+            DrawString(970, 45, "VITE: 1", "Consolas", 24, Red, true);
+        }
+        else
+        {
+            DrawString(970, 45, "VITE: 0", "Consolas", 24, Red, true);
+        }
+
+        // LINEA SOTTO IL TITOLO
+        DrawRectangle(
+            225, 125,
+            650, 3,
+            LightBlue,
+            LightBlue
+        );
+
         // CAMPO DI GIOCO
         DrawRectangle(
             225, 150,
             650, 675,
-            Transparent,
-            DarkGray
+            Black,
+            LightBlue
         );
 
         // DISEGNO MATTONCINI
@@ -447,13 +480,24 @@ void run()
         );
 
         // MESSAGGIO DI PARTENZA
-        if (pallinaInGioco == 0)
+        if (pallinaInGioco == 0 && vite > 0)
         {
             DrawString(
                 550, 720,
                 "PREMI SPAZIO PER INIZIARE",
                 "Consolas", 20,
                 White, true
+            );
+        }
+
+        // GAME OVER
+        if (vite == 0)
+        {
+            DrawString(
+                550, 450,
+                "GAME OVER",
+                "Impact", 50,
+                Red, true
             );
         }
 
