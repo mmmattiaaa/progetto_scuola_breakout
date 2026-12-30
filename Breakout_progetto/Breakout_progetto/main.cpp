@@ -3,11 +3,17 @@
 #define IMM2D_HEIGHT 850
 #define IMM2D_SCALE 1
 #define IMM2D_WINDOW_TITLE "BREAKOUT"
+
+#include <cstdlib>
+#include <ctime>
+
 #define IMM2D_IMPLEMENTATION
 #include "immediate2d.h"
 
 void run()
 {
+    srand(time(0));
+
     // DATI PALLINA
     int pallaX = 525;
     int pallaY = 780;
@@ -15,8 +21,8 @@ void run()
     int pallinaInGioco = 0;
 
     // VELOCITA' PALLINA
-    int velocitaX = 4;
-    int velocitaY = -4;
+    int velocitaX = 5;
+    int velocitaY = -5;
 
     // DATI TAVOLETTA
     int larghezzaTavoletta = 140;
@@ -51,6 +57,12 @@ void run()
         { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
         { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }
     };
+
+    // DATI BONUS
+    int bonusX = 0;
+    int bonusY = 0;
+    int bonusAttivo = 0;
+    int tipoBonus = 0;
 
     // BUFFER
     UseDoubleBuffering(true);
@@ -112,6 +124,48 @@ void run()
             trascinamentoTavoletta = 0;
         }
 
+        // MOVIMENTO BONUS
+        if (bonusAttivo == 1)
+        {
+            int bonusYPrima = bonusY;
+            bonusY = bonusY + 3;
+
+            // RACCOLTA BONUS
+            if (bonusYPrima + 8 <= tavolettaY &&
+                bonusY + 8 >= tavolettaY &&
+                bonusX + 8 >= tavolettaX &&
+                bonusX - 8 <= tavolettaX + larghezzaTavoletta)
+            {
+                int centroTavoletta = tavolettaX + larghezzaTavoletta / 2;
+
+                // BONUS VERDE
+                if (tipoBonus == 1)
+                {
+                    if (larghezzaTavoletta < 220)
+                    {
+                        larghezzaTavoletta = larghezzaTavoletta + 20;
+                    }
+                }
+                else
+                {
+                    // MALUS ROSSO
+                    if (larghezzaTavoletta > 80)
+                    {
+                        larghezzaTavoletta = larghezzaTavoletta - 20;
+                    }
+                }
+
+                tavolettaX = centroTavoletta - larghezzaTavoletta / 2;
+                bonusAttivo = 0;
+            }
+
+            // BONUS NON RACCOLTO
+            if (bonusY > limiteBasso)
+            {
+                bonusAttivo = 0;
+            }
+        }
+
         // LIMITI TAVOLETTA
         if (tavolettaX < limiteSinistro)
         {
@@ -157,11 +211,11 @@ void run()
             // DIREZIONE PALLINA
             if (distanzaDalCentro < -60)
             {
-                velocitaX = -2;
+                velocitaX = -3;
             }
             else if (distanzaDalCentro < -20)
             {
-                velocitaX = -1;
+                velocitaX = -2;
             }
             else if (distanzaDalCentro <= 20)
             {
@@ -169,11 +223,11 @@ void run()
             }
             else if (distanzaDalCentro <= 60)
             {
-                velocitaX = 1;
+                velocitaX = 2;
             }
             else
             {
-                velocitaX = 2;
+                velocitaX = 3;
             }
 
             // RIMBALZO PALLINA
@@ -243,6 +297,18 @@ void run()
                         velocitaX = -velocitaX;
                         mattoneColpito = 1;
                     }
+
+                    // USCITA BONUS
+                    if (mattoneColpito == 1 && bonusAttivo == 0)
+                    {
+                        if (rand() % 4 == 0)
+                        {
+                            bonusX = mattoneX + larghezzaMattone / 2;
+                            bonusY = mattoneY + altezzaMattone / 2;
+                            tipoBonus = rand() % 2 + 1;
+                            bonusAttivo = 1;
+                        }
+                    }
                 }
             }
         }
@@ -272,11 +338,16 @@ void run()
         if (pallinaInGioco == 1 && pallaY >= limiteBasso - raggioPalla)
         {
             pallinaInGioco = 0;
-            velocitaX = 7;
-            velocitaY = -6;
 
-            pallaX = tavolettaX + larghezzaTavoletta / 2;
-            pallaY = tavolettaY - raggioPalla;
+            velocitaX = 5;
+            velocitaY = -5;
+
+            // TORNA ALLA LARGHEZZA NORMALE
+            int centroTavoletta = tavolettaX + larghezzaTavoletta / 2;
+            larghezzaTavoletta = 140;
+            tavolettaX = centroTavoletta - larghezzaTavoletta / 2;
+
+            bonusAttivo = 0;
         }
 
         // PULIZIA SCHERMO
@@ -341,6 +412,19 @@ void run()
                         DrawRectangle(mattoneX, mattoneY, larghezzaMattone, altezzaMattone, Yellow, White);
                     }
                 }
+            }
+        }
+
+        // DISEGNO BONUS
+        if (bonusAttivo == 1)
+        {
+            if (tipoBonus == 1)
+            {
+                DrawCircle(bonusX, bonusY, 8, Green);
+            }
+            else
+            {
+                DrawCircle(bonusX, bonusY, 8, Red);
             }
         }
 
