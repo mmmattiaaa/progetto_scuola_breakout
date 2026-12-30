@@ -96,7 +96,7 @@ Le principali fasi di realizzazione comprendono:
 - [X] Collisione tra pallina e tavoletta.
 - [X] Creazione e distruzione dei mattoncini.
 - [X] Collisioni tra pallina e mattoncini.
-- [ ] Inserimento dei bonus e dei malus.
+- [X] Inserimento dei bonus e dei malus.
 - [ ] Aggiunta del sistema di vite.
 - [ ] Inserimento del timer della partita.
 - [ ] Creazione del menu per scegliere la modalità di gioco.
