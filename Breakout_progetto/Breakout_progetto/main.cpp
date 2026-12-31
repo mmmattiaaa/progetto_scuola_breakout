@@ -1,4 +1,3 @@
-
 #define IMM2D_WIDTH 1100
 #define IMM2D_HEIGHT 850
 #define IMM2D_SCALE 1
@@ -23,6 +22,11 @@ void run()
     // VITE
     int vite = 3;
 
+    // TIMER (conto alla rovescia di 3 minuti)
+    int durataPartita = 180;
+    int tempoRimasto = durataPartita;
+    long inizioTimer = 0;
+
     // VELOCITA' PALLINA
     int velocitaX = 5;
     int velocitaY = -5;
@@ -33,12 +37,14 @@ void run()
     int tavolettaX = 455;
     int tavolettaY = 790;
 
-    // TRASCINAMENTO TAVOLETTA
-    int trascinamentoTavoletta = 0;
-    int distanzaMouseTavoletta = 0;
+    // Ultima posizione del mouse
+    int mousePrima = -1;
+
+    // Pixel che la tavoletta deve ancora percorrere con le frecce
+    int daSpostare = 0;
 
     // VELOCITA' TAVOLETTA
-    int velocitaTavoletta = 75;
+    int velocitaTavoletta = 12;
 
     // LIMITI CAMPO
     int limiteSinistro = 225;
@@ -74,58 +80,63 @@ void run()
     while (true)
     {
         // MOVIMENTO CON LE FRECCE
-        char tasto = LastBufferedKey();
+        // LastKey legge solo l'ultimo tasto, cosi' non si forma la coda
+        char tasto = LastKey();
 
-        if (trascinamentoTavoletta == 0)
+        if (tasto == Left)
         {
-            if (tasto == Left)
-            {
-                tavolettaX = tavolettaX - velocitaTavoletta;
-            }
+            daSpostare = -60;
+        }
 
-            if (tasto == Right)
-            {
-                tavolettaX = tavolettaX + velocitaTavoletta;
-            }
+        if (tasto == Right)
+        {
+            daSpostare = 60;
+        }
+
+        // La tavoletta scorre un po' alla volta invece di fare un salto
+        if (daSpostare < 0)
+        {
+            tavolettaX = tavolettaX - velocitaTavoletta;
+            daSpostare = daSpostare + velocitaTavoletta;
+        }
+
+        if (daSpostare > 0)
+        {
+            tavolettaX = tavolettaX + velocitaTavoletta;
+            daSpostare = daSpostare - velocitaTavoletta;
         }
 
         // PARTENZA PALLINA
-        if (tasto == ' ' && pallinaInGioco == 0 && vite > 0)
+        if (tasto == ' ' && pallinaInGioco == 0 && vite > 0 && tempoRimasto > 0)
         {
+            // Il timer parte al primo lancio
+            if (inizioTimer == 0)
+            {
+                inizioTimer = time(0);
+            }
+
+            // Direzione casuale: a sinistra o a destra
+            velocitaX = rand() % 3 + 2;
+
+            if (rand() % 2 == 0)
+            {
+                velocitaX = -velocitaX;
+            }
+
+            velocitaY = -5;
             pallinaInGioco = 1;
         }
 
-        // POSIZIONE MOUSE
-        int posizioneMouseX = MouseX();
-        int posizioneMouseY = MouseY();
+        // MOVIMENTO CON IL MOUSE (la tavoletta segue il mouse quando si muove)
+        int mouse = MouseX();
 
-        // CLICK SULLA TAVOLETTA
-        if (LeftMousePressed() && trascinamentoTavoletta == 0)
+        if (mouse != -1 && mouse != mousePrima)
         {
-            if (posizioneMouseX >= tavolettaX &&
-                posizioneMouseX <= tavolettaX + larghezzaTavoletta &&
-                posizioneMouseY >= tavolettaY &&
-                posizioneMouseY <= tavolettaY + altezzaTavoletta)
-            {
-                trascinamentoTavoletta = 1;
-                distanzaMouseTavoletta = posizioneMouseX - tavolettaX;
-            }
+            tavolettaX = mouse - larghezzaTavoletta / 2;
+            daSpostare = 0;
         }
 
-        // MOVIMENTO CON IL MOUSE
-        if (LeftMousePressed() && trascinamentoTavoletta == 1)
-        {
-            if (posizioneMouseX != -1)
-            {
-                tavolettaX = posizioneMouseX - distanzaMouseTavoletta;
-            }
-        }
-
-        // RILASCIO MOUSE
-        if (LeftMousePressed() == false)
-        {
-            trascinamentoTavoletta = 0;
-        }
+        mousePrima = mouse;
 
         // MOVIMENTO BONUS
         if (bonusAttivo == 1)
@@ -222,7 +233,15 @@ void run()
             }
             else if (distanzaDalCentro <= 20)
             {
-                velocitaX = 0;
+                // Al centro la pallina non va in verticale
+                if (velocitaX < 0)
+                {
+                    velocitaX = -1;
+                }
+                else
+                {
+                    velocitaX = 1;
+                }
             }
             else if (distanzaDalCentro <= 60)
             {
@@ -343,9 +362,6 @@ void run()
             pallinaInGioco = 0;
             vite = vite - 1;
 
-            velocitaX = 5;
-            velocitaY = -5;
-
             int centroTavoletta = tavolettaX + larghezzaTavoletta / 2;
 
             larghezzaTavoletta = 140;
@@ -357,58 +373,97 @@ void run()
             pallaY = tavolettaY - raggioPalla;
         }
 
+        // CONTO ALLA ROVESCIA (si ferma se finiscono le vite)
+        if (inizioTimer != 0 && vite > 0 && tempoRimasto > 0)
+        {
+            tempoRimasto = durataPartita - (time(0) - inizioTimer);
+
+            // TEMPO SCADUTO
+            if (tempoRimasto <= 0)
+            {
+                tempoRimasto = 0;
+                pallinaInGioco = 0;
+                bonusAttivo = 0;
+            }
+        }
+
+        // Scrittura del tempo nel formato minuti:secondi
+        // minuti = tempo / 60, secondi = resto della divisione (% 60)
+        char testoTempo[] = "0:00";
+        testoTempo[0] = '0' + tempoRimasto / 60;
+        testoTempo[2] = '0' + (tempoRimasto % 60) / 10;
+        testoTempo[3] = '0' + tempoRimasto % 10;
+
         // PULIZIA SCHERMO
-        Clear(Black);
+        Clear(MakeColor(12, 12, 38));
 
-        // TITOLO
-        DrawString(
-            550, 5,
-            "BREAKOUT",
-            "Impact", 50,
-            LightBlue, true
-        );
+        // Bordi morbidi per forme e scritte
+        UseAntiAliasing();
 
-        // SOTTOTITOLO
-        DrawString(
-            550, 95,
-            "DISTRUGGI TUTTI I MATTONCINI!",
-            "Consolas", 21,
-            White, true
-        );
+        // SFONDO: STELLE
+        DrawCircle(60, 70, 2, White);
+        DrawCircle(150, 180, 1, White);
+        DrawCircle(90, 300, 2, LightGray);
+        DrawCircle(170, 430, 1, White);
+        DrawCircle(50, 540, 2, White);
+        DrawCircle(130, 800, 2, LightGray);
+        DrawCircle(960, 60, 1, White);
+        DrawCircle(1040, 170, 2, White);
+        DrawCircle(930, 290, 1, LightGray);
+        DrawCircle(1020, 420, 2, White);
+        DrawCircle(950, 580, 1, White);
+        DrawCircle(1050, 720, 2, LightGray);
 
-        // VITE
-        if (vite == 3)
+        // SFONDO: PIANETI
+        DrawCircle(105, 670, 45, MakeColor(90, 60, 150));
+        DrawCircle(90, 655, 12, MakeColor(120, 90, 180));
+        DrawCircle(995, 225, 28, MakeColor(40, 100, 150));
+
+        // TITOLO E SOTTOTITOLO
+        DrawString(550, 8, "BREAKOUT", "Impact", 42, LightBlue, true);
+        DrawString(550, 108, "DISTRUGGI TUTTI I MATTONCINI!", "Consolas", 12, White, true);
+
+        // RIQUADRO DEL TEMPO (un rettangolo con due cerchi ai lati)
+        DrawCircle(262, 65, 37, DarkGray);
+        DrawCircle(328, 65, 37, DarkGray);
+        DrawRectangle(262, 28, 66, 74, DarkGray);
+
+        // RIQUADRO DELLE VITE
+        DrawCircle(772, 65, 37, DarkGray);
+        DrawCircle(838, 65, 37, DarkGray);
+        DrawRectangle(772, 28, 66, 74, DarkGray);
+
+        // TEMPO (rosso negli ultimi 30 secondi)
+        Color coloreTempo = White;
+
+        if (tempoRimasto <= 30)
         {
-            DrawString(970, 45, "VITE: 3", "Consolas", 24, Red, true);
-        }
-        else if (vite == 2)
-        {
-            DrawString(970, 45, "VITE: 2", "Consolas", 24, Red, true);
-        }
-        else if (vite == 1)
-        {
-            DrawString(970, 45, "VITE: 1", "Consolas", 24, Red, true);
-        }
-        else
-        {
-            DrawString(970, 45, "VITE: 0", "Consolas", 24, Red, true);
+            coloreTempo = LightRed;
         }
 
-        // LINEA SOTTO IL TITOLO
-        DrawRectangle(
-            225, 125,
-            650, 3,
-            LightBlue,
-            LightBlue
-        );
+        DrawString(295, 32, "TEMPO", "Consolas", 11, LightGray, true);
+        DrawString(295, 52, testoTempo, "Consolas", 24, coloreTempo, true);
+
+        // VITE: un pallino rosso per ogni vita rimasta
+        DrawString(805, 32, "VITE", "Consolas", 11, LightGray, true);
+
+        if (vite >= 1)
+        {
+            DrawCircle(775, 76, 10, LightRed);
+        }
+
+        if (vite >= 2)
+        {
+            DrawCircle(805, 76, 10, LightRed);
+        }
+
+        if (vite >= 3)
+        {
+            DrawCircle(835, 76, 10, LightRed);
+        }
 
         // CAMPO DI GIOCO
-        DrawRectangle(
-            225, 150,
-            650, 675,
-            Black,
-            LightBlue
-        );
+        DrawRectangle(225, 150, 650, 675, Black, LightBlue);
 
         // DISEGNO MATTONCINI
         for (int r = 0; r < 6; r++)
@@ -420,30 +475,26 @@ void run()
 
                 if (mattoncini[r][c] == 1)
                 {
+                    // Colore in base alla riga
+                    Color colore = Yellow;
+
                     if (r == 0)
                     {
-                        DrawRectangle(mattoneX, mattoneY, larghezzaMattone, altezzaMattone, Red, White);
+                        colore = Red;
                     }
-                    else if (r == 1)
+                    else if (r == 2 || r == 4)
                     {
-                        DrawRectangle(mattoneX, mattoneY, larghezzaMattone, altezzaMattone, Yellow, White);
-                    }
-                    else if (r == 2)
-                    {
-                        DrawRectangle(mattoneX, mattoneY, larghezzaMattone, altezzaMattone, Green, White);
+                        colore = Green;
                     }
                     else if (r == 3)
                     {
-                        DrawRectangle(mattoneX, mattoneY, larghezzaMattone, altezzaMattone, LightBlue, White);
+                        colore = LightBlue;
                     }
-                    else if (r == 4)
-                    {
-                        DrawRectangle(mattoneX, mattoneY, larghezzaMattone, altezzaMattone, Green, White);
-                    }
-                    else
-                    {
-                        DrawRectangle(mattoneX, mattoneY, larghezzaMattone, altezzaMattone, Yellow, White);
-                    }
+
+                    // Mattoncino con i lati tondi
+                    DrawCircle(mattoneX + 11, mattoneY + 11, 11, colore);
+                    DrawCircle(mattoneX + 43, mattoneY + 11, 11, colore);
+                    DrawRectangle(mattoneX + 11, mattoneY, 32, 22, colore);
                 }
             }
         }
@@ -462,43 +513,29 @@ void run()
         }
 
         // DISEGNO PALLINA
-        DrawCircle(
-            pallaX,
-            pallaY,
-            raggioPalla,
-            White
-        );
+        DrawCircle(pallaX, pallaY, raggioPalla, White);
 
-        // DISEGNO TAVOLETTA
-        DrawRectangle(
-            tavolettaX,
-            tavolettaY,
-            larghezzaTavoletta,
-            altezzaTavoletta,
-            LightBlue,
-            White
-        );
+        // DISEGNO TAVOLETTA con le estremita' tonde
+        int raggioBordo = altezzaTavoletta / 2;
+
+        DrawCircle(tavolettaX + raggioBordo, tavolettaY + raggioBordo, raggioBordo, LightBlue);
+        DrawCircle(tavolettaX + larghezzaTavoletta - raggioBordo, tavolettaY + raggioBordo, raggioBordo, LightBlue);
+        DrawRectangle(tavolettaX + raggioBordo, tavolettaY, larghezzaTavoletta - altezzaTavoletta, altezzaTavoletta, LightBlue);
 
         // MESSAGGIO DI PARTENZA
-        if (pallinaInGioco == 0 && vite > 0)
+        if (pallinaInGioco == 0 && vite > 0 && tempoRimasto > 0)
         {
-            DrawString(
-                550, 720,
-                "PREMI SPAZIO PER INIZIARE",
-                "Consolas", 20,
-                White, true
-            );
+            DrawString(550, 720, "PREMI SPAZIO PER INIZIARE", "Consolas", 16, White, true);
         }
 
-        // GAME OVER
+        // FINE PARTITA
         if (vite == 0)
         {
-            DrawString(
-                550, 450,
-                "GAME OVER",
-                "Impact", 50,
-                Red, true
-            );
+            DrawString(550, 440, "GAME OVER", "Impact", 44, Red, true);
+        }
+        else if (tempoRimasto == 0)
+        {
+            DrawString(550, 440, "TEMPO SCADUTO", "Impact", 44, Red, true);
         }
 
         // MOSTRA IL DISEGNO
