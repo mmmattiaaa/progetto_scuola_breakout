@@ -71,6 +71,9 @@ void run()
         { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }
     };
 
+    // Quando arriva a 0 il giocatore ha vinto
+    int mattoniRimasti = 60;
+
     // DATI BONUS
     int bonusX = 0;
     int bonusY = 0;
@@ -181,6 +184,30 @@ void run()
             continue;
         }
 
+        // FINE PARTITA: con SPAZIO si torna al menu
+        if (tasto == ' ' && (mattoniRimasti == 0 || vite == 0 || tempoRimasto == 0))
+        {
+            // Rimette tutto come all'inizio
+            modalita = 0;
+            tempoRimasto = durataPartita;
+            inizioTimer = 0;
+            mattoniRimasti = 60;
+            vite = 3;
+            larghezzaTavoletta = 140;
+            pallinaInGioco = 0;
+            bonusAttivo = 0;
+
+            for (int r = 0; r < 6; r++)
+            {
+                for (int c = 0; c < 10; c++)
+                {
+                    mattoncini[r][c] = 1;
+                }
+            }
+
+            continue;
+        }
+
         // MOVIMENTO CON LE FRECCE
         if (tasto == Left)
         {
@@ -206,7 +233,7 @@ void run()
         }
 
         // PARTENZA PALLINA
-        if (tasto == ' ' && pallinaInGioco == 0 && vite > 0 && tempoRimasto > 0)
+        if (tasto == ' ' && pallinaInGioco == 0 && mattoniRimasti > 0 && vite > 0 && tempoRimasto > 0)
         {
             // Il timer parte al primo lancio
             if (inizioTimer == 0)
@@ -434,6 +461,30 @@ void run()
             }
         }
 
+        // VITTORIA: conta i mattoncini rimasti
+        if (mattoneColpito == 1)
+        {
+            // Riparte da 0 e li conta uno per uno
+            mattoniRimasti = 0;
+
+            for (int r = 0; r < 6; r++)
+            {
+                for (int c = 0; c < 10; c++)
+                {
+                    if (mattoncini[r][c] > 0)
+                    {
+                        mattoniRimasti = mattoniRimasti + 1;
+                    }
+                }
+            }
+
+            if (mattoniRimasti == 0)
+            {
+                pallinaInGioco = 0;
+                bonusAttivo = 0;
+            }
+        }
+
         // RIMBALZO SINISTRA
         if (pallinaInGioco == 1 && pallaX <= limiteSinistro + raggioPalla)
         {
@@ -472,8 +523,8 @@ void run()
             pallaY = tavolettaY - raggioPalla;
         }
 
-        // CONTO ALLA ROVESCIA (si ferma se finiscono le vite)
-        if (inizioTimer != 0 && vite > 0 && tempoRimasto > 0)
+        // CONTO ALLA ROVESCIA (si ferma quando la partita finisce)
+        if (inizioTimer != 0 && mattoniRimasti > 0 && vite > 0 && tempoRimasto > 0)
         {
             tempoRimasto = durataPartita - (time(0) - inizioTimer);
 
@@ -613,19 +664,33 @@ void run()
         DrawRectangle(tavolettaX + raggioBordo, tavolettaY, larghezzaTavoletta - altezzaTavoletta, altezzaTavoletta, LightBlue);
 
         // MESSAGGIO DI PARTENZA
-        if (pallinaInGioco == 0 && vite > 0 && tempoRimasto > 0)
+        if (pallinaInGioco == 0 && mattoniRimasti > 0 && vite > 0 && tempoRimasto > 0)
         {
             DrawString(550, 720, "PREMI SPAZIO PER INIZIARE", "Consolas", 16, White, true);
         }
 
-        // FINE PARTITA
-        if (vite == 0)
+        // SCHERMATA FINALE DI VITTORIA O SCONFITTA
+        if (mattoniRimasti == 0 || vite == 0 || tempoRimasto == 0)
         {
-            DrawString(550, 440, "GAME OVER", "Impact", 44, Red, true);
-        }
-        else if (tempoRimasto == 0)
-        {
-            DrawString(550, 440, "TEMPO SCADUTO", "Impact", 44, Red, true);
+            // Riquadro con i lati tondi
+            DrawCircle(370, 480, 60, DarkGray);
+            DrawCircle(730, 480, 60, DarkGray);
+            DrawRectangle(370, 420, 360, 120, DarkGray);
+
+            if (mattoniRimasti == 0)
+            {
+                DrawString(550, 425, "HAI VINTO!", "Impact", 40, LightGreen, true);
+            }
+            else if (vite == 0)
+            {
+                DrawString(550, 425, "GAME OVER", "Impact", 40, LightRed, true);
+            }
+            else
+            {
+                DrawString(550, 425, "TEMPO SCADUTO", "Impact", 40, LightRed, true);
+            }
+
+            DrawString(550, 505, "PREMI SPAZIO PER IL MENU", "Consolas", 11, White, true);
         }
 
         // MOSTRA IL DISEGNO
