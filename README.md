@@ -99,7 +99,7 @@ Le principali fasi di realizzazione comprendono:
 - [X] Inserimento dei bonus e dei malus.
 - [X] Aggiunta del sistema di vite.
 - [X] Inserimento del timer della partita.
-- [ ] Creazione del menu per scegliere la modalità di gioco.
+- [X] Creazione del menu per scegliere la modalità di gioco.
 - [ ] Gestione della vittoria e della sconfitta.
 - [ ] Prova del gioco e correzione degli ultimi errori.
 
