@@ -22,14 +22,18 @@ void run()
     // VITE
     int vite = 3;
 
+    // MODALITA': 0 = menu, 1 = facile, 2 = normale, 3 = difficile
+    int modalita = 0;
+    int velocitaPalla = 14;
+
     // TIMER (conto alla rovescia di 3 minuti)
     int durataPartita = 180;
     int tempoRimasto = durataPartita;
     long inizioTimer = 0;
 
     // VELOCITA' PALLINA
-    int velocitaX = 5;
-    int velocitaY = -5;
+    int velocitaX = 7;
+    int velocitaY = -7;
 
     // DATI TAVOLETTA
     int larghezzaTavoletta = 140;
@@ -79,10 +83,105 @@ void run()
     // CICLO DEL GIOCO
     while (true)
     {
-        // MOVIMENTO CON LE FRECCE
+        // LETTURA DEI TASTI
         // LastKey legge solo l'ultimo tasto, cosi' non si forma la coda
         char tasto = LastKey();
 
+        // PULIZIA SCHERMO
+        Clear(MakeColor(12, 12, 38));
+
+        // Bordi morbidi per forme e scritte
+        UseAntiAliasing();
+
+        // SFONDO: STELLE
+        DrawCircle(60, 70, 2, White);
+        DrawCircle(150, 180, 1, White);
+        DrawCircle(90, 300, 2, LightGray);
+        DrawCircle(170, 430, 1, White);
+        DrawCircle(50, 540, 2, White);
+        DrawCircle(130, 800, 2, LightGray);
+        DrawCircle(960, 60, 1, White);
+        DrawCircle(1040, 170, 2, White);
+        DrawCircle(930, 290, 1, LightGray);
+        DrawCircle(1020, 420, 2, White);
+        DrawCircle(950, 580, 1, White);
+        DrawCircle(1050, 720, 2, LightGray);
+
+        // SFONDO: PIANETI
+        DrawCircle(105, 670, 45, MakeColor(90, 60, 150));
+        DrawCircle(90, 655, 12, MakeColor(120, 90, 180));
+        DrawCircle(995, 225, 28, MakeColor(40, 100, 150));
+
+        // MENU INIZIALE
+        if (modalita == 0)
+        {
+            if (tasto == '1')
+            {
+                // FACILE: pallina lenta e 5 vite
+                modalita = 1;
+                velocitaPalla = 4;
+                vite = 5;
+            }
+
+            if (tasto == '2')
+            {
+                // NORMALE: velocita' normale e 3 vite
+                modalita = 2;
+                velocitaPalla = 5;
+                vite = 3;
+            }
+
+            if (tasto == '3')
+            {
+                // DIFFICILE: pallina veloce e 2 vite
+                modalita = 3;
+                velocitaPalla = 6;
+                vite = 2;
+
+                // Le prime tre righe hanno bisogno di due colpi
+                for (int r = 0; r < 3; r++)
+                {
+                    for (int c = 0; c < 10; c++)
+                    {
+                        mattoncini[r][c] = 2;
+                    }
+                }
+            }
+
+            DrawString(550, 100, "BREAKOUT", "Impact", 42, LightBlue, true);
+            DrawString(550, 220, "SCEGLI LA MODALITA'", "Consolas", 20, White, true);
+
+            // TASTO 1
+            DrawCircle(375, 345, 45, Green);
+            DrawCircle(725, 345, 45, Green);
+            DrawRectangle(375, 300, 350, 90, Green);
+            DrawString(550, 308, "1 - FACILE", "Impact", 22, White, true);
+            DrawString(550, 358, "5 VITE - PALLINA LENTA", "Consolas", 11, White, true);
+
+            // TASTO 2
+            DrawCircle(375, 465, 45, Brown);
+            DrawCircle(725, 465, 45, Brown);
+            DrawRectangle(375, 420, 350, 90, Brown);
+            DrawString(550, 428, "2 - NORMALE", "Impact", 22, White, true);
+            DrawString(550, 478, "3 VITE - PALLINA NORMALE", "Consolas", 11, White, true);
+
+            // TASTO 3
+            DrawCircle(375, 585, 45, Red);
+            DrawCircle(725, 585, 45, Red);
+            DrawRectangle(375, 540, 350, 90, Red);
+            DrawString(550, 548, "3 - DIFFICILE", "Impact", 22, White, true);
+            DrawString(550, 598, "2 VITE - VELOCE - MATTONCINI DURI", "Consolas", 11, White, true);
+
+            DrawString(550, 690, "PREMI 1, 2 O 3", "Consolas", 16, LightGray, true);
+
+            Present();
+            Wait(8);
+
+            // Ricomincia il ciclo: il gioco non parte finche' non si sceglie
+            continue;
+        }
+
+        // MOVIMENTO CON LE FRECCE
         if (tasto == Left)
         {
             daSpostare = -60;
@@ -123,7 +222,7 @@ void run()
                 velocitaX = -velocitaX;
             }
 
-            velocitaY = -5;
+            velocitaY = -velocitaPalla;
             pallinaInGioco = 1;
         }
 
@@ -266,7 +365,7 @@ void run()
                 int mattoneX = 262 + c * (larghezzaMattone + spazioMattoni);
                 int mattoneY = 180 + r * (altezzaMattone + spazioMattoni);
 
-                if (mattoncini[r][c] == 1)
+                if (mattoncini[r][c] > 0)
                 {
                     // COLPISCE DAL BASSO
                     if (velocitaY < 0 &&
@@ -275,7 +374,7 @@ void run()
                         pallaX + raggioPalla >= mattoneX &&
                         pallaX - raggioPalla <= mattoneX + larghezzaMattone)
                     {
-                        mattoncini[r][c] = 0;
+                        mattoncini[r][c] = mattoncini[r][c] - 1;
                         pallaY = mattoneY + altezzaMattone + raggioPalla;
                         velocitaY = -velocitaY;
                         mattoneColpito = 1;
@@ -288,7 +387,7 @@ void run()
                         pallaX + raggioPalla >= mattoneX &&
                         pallaX - raggioPalla <= mattoneX + larghezzaMattone)
                     {
-                        mattoncini[r][c] = 0;
+                        mattoncini[r][c] = mattoncini[r][c] - 1;
                         pallaY = mattoneY - raggioPalla;
                         velocitaY = -velocitaY;
                         mattoneColpito = 1;
@@ -301,7 +400,7 @@ void run()
                         pallaY + raggioPalla >= mattoneY &&
                         pallaY - raggioPalla <= mattoneY + altezzaMattone)
                     {
-                        mattoncini[r][c] = 0;
+                        mattoncini[r][c] = mattoncini[r][c] - 1;
                         pallaX = mattoneX - raggioPalla;
                         velocitaX = -velocitaX;
                         mattoneColpito = 1;
@@ -314,14 +413,14 @@ void run()
                         pallaY + raggioPalla >= mattoneY &&
                         pallaY - raggioPalla <= mattoneY + altezzaMattone)
                     {
-                        mattoncini[r][c] = 0;
+                        mattoncini[r][c] = mattoncini[r][c] - 1;
                         pallaX = mattoneX + larghezzaMattone + raggioPalla;
                         velocitaX = -velocitaX;
                         mattoneColpito = 1;
                     }
 
                     // USCITA BONUS
-                    if (mattoneColpito == 1 && bonusAttivo == 0)
+                    if (mattoneColpito == 1 && mattoncini[r][c] == 0 && bonusAttivo == 0)
                     {
                         if (rand() % 4 == 0)
                         {
@@ -394,31 +493,6 @@ void run()
         testoTempo[2] = '0' + (tempoRimasto % 60) / 10;
         testoTempo[3] = '0' + tempoRimasto % 10;
 
-        // PULIZIA SCHERMO
-        Clear(MakeColor(12, 12, 38));
-
-        // Bordi morbidi per forme e scritte
-        UseAntiAliasing();
-
-        // SFONDO: STELLE
-        DrawCircle(60, 70, 2, White);
-        DrawCircle(150, 180, 1, White);
-        DrawCircle(90, 300, 2, LightGray);
-        DrawCircle(170, 430, 1, White);
-        DrawCircle(50, 540, 2, White);
-        DrawCircle(130, 800, 2, LightGray);
-        DrawCircle(960, 60, 1, White);
-        DrawCircle(1040, 170, 2, White);
-        DrawCircle(930, 290, 1, LightGray);
-        DrawCircle(1020, 420, 2, White);
-        DrawCircle(950, 580, 1, White);
-        DrawCircle(1050, 720, 2, LightGray);
-
-        // SFONDO: PIANETI
-        DrawCircle(105, 670, 45, MakeColor(90, 60, 150));
-        DrawCircle(90, 655, 12, MakeColor(120, 90, 180));
-        DrawCircle(995, 225, 28, MakeColor(40, 100, 150));
-
         // TITOLO E SOTTOTITOLO
         DrawString(550, 8, "BREAKOUT", "Impact", 42, LightBlue, true);
         DrawString(550, 108, "DISTRUGGI TUTTI I MATTONCINI!", "Consolas", 12, White, true);
@@ -449,17 +523,27 @@ void run()
 
         if (vite >= 1)
         {
-            DrawCircle(775, 76, 10, LightRed);
+            DrawCircle(761, 76, 8, LightRed);
         }
 
         if (vite >= 2)
         {
-            DrawCircle(805, 76, 10, LightRed);
+            DrawCircle(783, 76, 8, LightRed);
         }
 
         if (vite >= 3)
         {
-            DrawCircle(835, 76, 10, LightRed);
+            DrawCircle(805, 76, 8, LightRed);
+        }
+
+        if (vite >= 4)
+        {
+            DrawCircle(827, 76, 8, LightRed);
+        }
+
+        if (vite >= 5)
+        {
+            DrawCircle(849, 76, 8, LightRed);
         }
 
         // CAMPO DI GIOCO
@@ -473,7 +557,7 @@ void run()
                 int mattoneX = 262 + c * (larghezzaMattone + spazioMattoni);
                 int mattoneY = 180 + r * (altezzaMattone + spazioMattoni);
 
-                if (mattoncini[r][c] == 1)
+                if (mattoncini[r][c] > 0)
                 {
                     // Colore in base alla riga
                     Color colore = Yellow;
@@ -495,6 +579,12 @@ void run()
                     DrawCircle(mattoneX + 11, mattoneY + 11, 11, colore);
                     DrawCircle(mattoneX + 43, mattoneY + 11, 11, colore);
                     DrawRectangle(mattoneX + 11, mattoneY, 32, 22, colore);
+
+                    // La striscia bianca indica che servono ancora due colpi
+                    if (mattoncini[r][c] == 2)
+                    {
+                        DrawRectangle(mattoneX + 11, mattoneY + 8, 32, 6, White);
+                    }
                 }
             }
         }
