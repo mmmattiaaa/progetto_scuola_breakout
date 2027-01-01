@@ -101,6 +101,7 @@ Le principali fasi di realizzazione comprendono:
 - [X] Inserimento del timer della partita.
 - [X] Creazione del menu per scegliere la modalità di gioco.
 - [X] Gestione della vittoria e della sconfitta.
+- [ ] Creazione di un sistema di punti.
 - [ ] Prova del gioco e correzione degli ultimi errori.
 
 ## **OBIETTIVO DIDATTICO**
