@@ -101,7 +101,8 @@ Le principali fasi di realizzazione comprendono:
 - [X] Inserimento del timer della partita.
 - [X] Creazione del menu per scegliere la modalità di gioco.
 - [X] Gestione della vittoria e della sconfitta.
-- [ ] Creazione di un sistema di punti.
+- [X] Creazione di un sistema di punti.
+- [X] Aggiunta di tasti per tornare al menù e per chiudere.
 - [ ] Implementazione di diversi livelli.
 - [ ] Prova del gioco e correzione degli ultimi errori.
 
