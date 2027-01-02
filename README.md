@@ -104,6 +104,10 @@ Le principali fasi di realizzazione comprendono:
 - [X] Creazione di un sistema di punti.
 - [X] Aggiunta di tasti per tornare al menù e per chiudere.
 - [ ] Implementazione di diversi livelli.
+- [ ] Sblocco dei livelli: il successivo si apre solo dopo aver vinto.
+- [ ] Aggiunta di nuovi bonus e malus.
+- [ ] Salvataggio del record di punti di ogni modalità.
+- [ ] Aggiunta di suoni di note ad ogni collisione, vittoria, sconfitta, bonus, malus, vita persa e rimbalzo sul mattoncino.
 - [ ] Prova del gioco e correzione degli ultimi errori.
 
 ## **OBIETTIVO DIDATTICO**
