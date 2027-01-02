@@ -24,7 +24,8 @@ void run()
 
     // MODALITA': 0 = menu, 1 = facile, 2 = normale, 3 = difficile
     int modalita = 0;
-    int velocitaPalla = 14;
+    int velocitaPalla = 5;
+    int velocitaAttuale = 5;
 
     // TIMER (conto alla rovescia di 3 minuti)
     int durataPartita = 180;
@@ -32,8 +33,8 @@ void run()
     long inizioTimer = 0;
 
     // VELOCITA' PALLINA
-    int velocitaX = 7;
-    int velocitaY = -7;
+    int velocitaX = 0;
+    int velocitaY = -5;
 
     // DATI TAVOLETTA
     int larghezzaTavoletta = 140;
@@ -48,7 +49,7 @@ void run()
     int daSpostare = 0;
 
     // VELOCITA' TAVOLETTA
-    int velocitaTavoletta = 12;
+    int velocitaTavoletta = 20;
 
     // LIMITI CAMPO
     int limiteSinistro = 225;
@@ -73,6 +74,14 @@ void run()
 
     // Quando arriva a 0 il giocatore ha vinto
     int mattoniRimasti = 60;
+
+    // PUNTI
+    int punti = 0;
+
+    // CONFERMA: 0 = nessuna, 1 = tornare al menu, 2 = chiudere il gioco
+    int conferma = 0;
+    int tornaAlMenu = 0;
+    long inizioPausa = 0;
 
     // DATI BONUS
     int bonusX = 0;
@@ -115,6 +124,73 @@ void run()
         DrawCircle(90, 655, 12, MakeColor(120, 90, 180));
         DrawCircle(995, 225, 28, MakeColor(40, 100, 150));
 
+        // TASTO ESC (menu) E TASTO Q (chiudi il gioco)
+        if (conferma == 0)
+        {
+            if (tasto == Esc && modalita != 0)
+            {
+                conferma = 1;
+                inizioPausa = time(0);
+            }
+
+            if (tasto == 'q' || tasto == 'Q')
+            {
+                conferma = 2;
+                inizioPausa = time(0);
+            }
+        }
+
+        // DOMANDA "SEI SICURO?" (intanto il gioco resta fermo)
+        if (conferma != 0)
+        {
+            if (tasto == 's' || tasto == 'S')
+            {
+                if (conferma == 2)
+                {
+                    CloseWindow();
+                    return;
+                }
+
+                tornaAlMenu = 1;
+                conferma = 0;
+            }
+            else
+            {
+                if (tasto == 'n' || tasto == 'N')
+                {
+                    // Il tempo passato in pausa non viene contato
+                    if (inizioTimer != 0)
+                    {
+                        inizioTimer = inizioTimer + (time(0) - inizioPausa);
+                    }
+
+                    conferma = 0;
+                }
+
+                // Riquadro con i lati tondi
+                DrawCircle(330, 420, 100, DarkGray);
+                DrawCircle(770, 420, 100, DarkGray);
+                DrawRectangle(330, 320, 440, 200, DarkGray);
+
+                DrawString(550, 345, "SEI SICURO?", "Impact", 32, White, true);
+
+                if (conferma == 2)
+                {
+                    DrawString(550, 420, "VUOI CHIUDERE IL GIOCO?", "Consolas", 14, White, true);
+                }
+                else
+                {
+                    DrawString(550, 420, "VUOI TORNARE AL MENU?", "Consolas", 14, White, true);
+                }
+
+                DrawString(550, 465, "S = SI'     N = NO", "Consolas", 16, Yellow, true);
+
+                Present();
+                Wait(8);
+                continue;
+            }
+        }
+
         // MENU INIZIALE
         if (modalita == 0)
         {
@@ -122,7 +198,7 @@ void run()
             {
                 // FACILE: pallina lenta e 5 vite
                 modalita = 1;
-                velocitaPalla = 4;
+                velocitaPalla = 5;
                 vite = 5;
             }
 
@@ -130,7 +206,7 @@ void run()
             {
                 // NORMALE: velocita' normale e 3 vite
                 modalita = 2;
-                velocitaPalla = 5;
+                velocitaPalla = 7;
                 vite = 3;
             }
 
@@ -138,7 +214,7 @@ void run()
             {
                 // DIFFICILE: pallina veloce e 2 vite
                 modalita = 3;
-                velocitaPalla = 6;
+                velocitaPalla = 9;
                 vite = 2;
 
                 // Le prime tre righe hanno bisogno di due colpi
@@ -176,6 +252,7 @@ void run()
             DrawString(550, 598, "2 VITE - VELOCE - MATTONCINI DURI", "Consolas", 11, White, true);
 
             DrawString(550, 690, "PREMI 1, 2 O 3", "Consolas", 16, LightGray, true);
+            DrawString(550, 760, "Q = ESCI DAL GIOCO", "Consolas", 11, LightGray, true);
 
             Present();
             Wait(8);
@@ -184,11 +261,13 @@ void run()
             continue;
         }
 
-        // FINE PARTITA: con SPAZIO si torna al menu
-        if (tasto == ' ' && (mattoniRimasti == 0 || vite == 0 || tempoRimasto == 0))
+        // RITORNO AL MENU: con ESC oppure con SPAZIO a fine partita
+        if (tornaAlMenu == 1 || (tasto == ' ' && (mattoniRimasti == 0 || vite == 0 || tempoRimasto == 0)))
         {
             // Rimette tutto come all'inizio
             modalita = 0;
+            tornaAlMenu = 0;
+            daSpostare = 0;
             tempoRimasto = durataPartita;
             inizioTimer = 0;
             mattoniRimasti = 60;
@@ -211,12 +290,12 @@ void run()
         // MOVIMENTO CON LE FRECCE
         if (tasto == Left)
         {
-            daSpostare = -60;
+            daSpostare = -100;
         }
 
         if (tasto == Right)
         {
-            daSpostare = 60;
+            daSpostare = 100;
         }
 
         // La tavoletta scorre un po' alla volta invece di fare un salto
@@ -232,6 +311,21 @@ void run()
             daSpostare = daSpostare - velocitaTavoletta;
         }
 
+        // PUNTI: 10 per ogni mattoncino distrutto (massimo 600)
+        punti = (60 - mattoniRimasti) * 10;
+
+        // VELOCITA': aumenta di 1 ogni 120 punti
+        velocitaAttuale = velocitaPalla + punti / 120;
+
+        if (velocitaY < 0)
+        {
+            velocitaY = -velocitaAttuale;
+        }
+        else
+        {
+            velocitaY = velocitaAttuale;
+        }
+
         // PARTENZA PALLINA
         if (tasto == ' ' && pallinaInGioco == 0 && mattoniRimasti > 0 && vite > 0 && tempoRimasto > 0)
         {
@@ -242,14 +336,14 @@ void run()
             }
 
             // Direzione casuale: a sinistra o a destra
-            velocitaX = rand() % 3 + 2;
+            velocitaX = velocitaAttuale / 2 + rand() % 2;
 
             if (rand() % 2 == 0)
             {
                 velocitaX = -velocitaX;
             }
 
-            velocitaY = -velocitaPalla;
+            velocitaY = -velocitaAttuale;
             pallinaInGioco = 1;
         }
 
@@ -283,7 +377,7 @@ void run()
                 {
                     if (larghezzaTavoletta < 220)
                     {
-                        larghezzaTavoletta = larghezzaTavoletta + 20;
+                        larghezzaTavoletta = larghezzaTavoletta + 10;
                     }
                 }
                 else
@@ -291,7 +385,7 @@ void run()
                     // MALUS ROSSO
                     if (larghezzaTavoletta > 80)
                     {
-                        larghezzaTavoletta = larghezzaTavoletta - 20;
+                        larghezzaTavoletta = larghezzaTavoletta - 10;
                     }
                 }
 
@@ -348,34 +442,34 @@ void run()
             int centroTavoletta = tavolettaX + larghezzaTavoletta / 2;
             int distanzaDalCentro = pallaX - centroTavoletta;
 
-            // DIREZIONE PALLINA
+            // DIREZIONE PALLINA (piu' e' veloce, piu' va di lato)
             if (distanzaDalCentro < -60)
             {
-                velocitaX = -3;
+                velocitaX = -velocitaAttuale * 3 / 4;
             }
             else if (distanzaDalCentro < -20)
             {
-                velocitaX = -2;
+                velocitaX = -velocitaAttuale / 2;
             }
             else if (distanzaDalCentro <= 20)
             {
                 // Al centro la pallina non va in verticale
                 if (velocitaX < 0)
                 {
-                    velocitaX = -1;
+                    velocitaX = -velocitaAttuale / 4;
                 }
                 else
                 {
-                    velocitaX = 1;
+                    velocitaX = velocitaAttuale / 4;
                 }
             }
             else if (distanzaDalCentro <= 60)
             {
-                velocitaX = 2;
+                velocitaX = velocitaAttuale / 2;
             }
             else
             {
-                velocitaX = 3;
+                velocitaX = velocitaAttuale * 3 / 4;
             }
 
             // RIMBALZO PALLINA
@@ -544,9 +638,15 @@ void run()
         testoTempo[2] = '0' + (tempoRimasto % 60) / 10;
         testoTempo[3] = '0' + tempoRimasto % 10;
 
-        // TITOLO E SOTTOTITOLO
+        // Scrittura dei punti: quanti ne hai su quanti servono
+        char testoPunti[] = "PUNTI: 000/600";
+        testoPunti[7] = '0' + punti / 100;
+        testoPunti[8] = '0' + (punti / 10) % 10;
+        testoPunti[9] = '0' + punti % 10;
+
+        // TITOLO E PUNTI
         DrawString(550, 8, "BREAKOUT", "Impact", 42, LightBlue, true);
-        DrawString(550, 108, "DISTRUGGI TUTTI I MATTONCINI!", "Consolas", 12, White, true);
+        DrawString(550, 106, testoPunti, "Consolas", 16, Yellow, true);
 
         // RIQUADRO DEL TEMPO (un rettangolo con due cerchi ai lati)
         DrawCircle(262, 65, 37, DarkGray);
@@ -673,9 +773,9 @@ void run()
         if (mattoniRimasti == 0 || vite == 0 || tempoRimasto == 0)
         {
             // Riquadro con i lati tondi
-            DrawCircle(370, 480, 60, DarkGray);
-            DrawCircle(730, 480, 60, DarkGray);
-            DrawRectangle(370, 420, 360, 120, DarkGray);
+            DrawCircle(370, 495, 75, DarkGray);
+            DrawCircle(730, 495, 75, DarkGray);
+            DrawRectangle(370, 420, 360, 150, DarkGray);
 
             if (mattoniRimasti == 0)
             {
@@ -690,13 +790,19 @@ void run()
                 DrawString(550, 425, "TEMPO SCADUTO", "Impact", 40, LightRed, true);
             }
 
-            DrawString(550, 505, "PREMI SPAZIO PER IL MENU", "Consolas", 11, White, true);
+            // Punteggio finale
+            DrawString(550, 500, testoPunti, "Consolas", 16, Yellow, true);
+
+            DrawString(550, 538, "PREMI SPAZIO PER IL MENU", "Consolas", 11, White, true);
         }
+
+        // COMANDI IN BASSO
+        DrawString(550, 828, "ESC = MENU     Q = ESCI", "Consolas", 9, LightGray, true);
 
         // MOSTRA IL DISEGNO
         Present();
 
-        // ATTESA
-        Wait(8);
+        // ATTESA (breve, cosi' la pallina scorre senza scatti)
+        Wait(1);
     }
 }
